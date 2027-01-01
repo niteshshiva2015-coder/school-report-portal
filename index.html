@@ -1,301 +1,257 @@
  
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School Report Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JNV Shajapur - School Management Portal</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
-header{background:#142d55;color:white;padding:20px}
-header h2{margin:0}
-.layout{display:flex;min-height:100vh}
-aside{width:230px;background:#172b4d;color:white;padding:18px}
-aside button{width:100%;text-align:left;margin:5px 0;background:#29466e}
-main{flex:1;padding:24px}
-button{background:#2563eb;color:white;border:0;padding:11px 15px;border-radius:6px;cursor:pointer;margin:4px}
-button:hover{background:#1d4ed8}
-input,select{padding:11px;border:1px solid #cbd5e1;border-radius:6px;margin:5px;max-width:100%}
-.panel,.card{background:white;padding:18px;border-radius:12px;margin:12px 0;box-shadow:0 3px 12px #0001}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card h2{color:#2563eb}
-.page{display:none}
-.page.active{display:block}
-table{width:100%;border-collapse:collapse}
-th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#eff6ff}
-.login{max-width:400px;margin:60px auto;background:white;padding:25px;border-radius:12px}
-.login input,.login select{width:100%}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#12366b;color:white;padding:20px;text-align:center}
+header h1{margin:5px;font-size:23px}
+header p{margin:5px}
+.login{max-width:380px;margin:55px auto;background:white;padding:25px;border-radius:14px;box-shadow:0 4px 20px #0002}
+input,select,button{padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px;margin:5px 0;width:100%}
+button{background:#1557a0;color:white;border:0;cursor:pointer;font-weight:bold}
+button:hover{background:#0d3d78}
+.layout{display:flex;min-height:calc(100vh - 105px)}
+nav{width:220px;background:#102b50;padding:15px}
+nav button{background:#1d426f;text-align:left;margin:5px 0}
+main{padding:22px;flex:1;min-width:0}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 9px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#e7f0ff;padding:18px;border-radius:10px}
+.stat b{font-size:25px;display:block;color:#12366b}
 .hidden{display:none}
-.small{color:#64748b;font-size:13px}
-@media(max-width:650px){.layout{display:block}aside{width:100%}main{padding:12px}}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:10px;border:1px solid #dbe2ea;text-align:left}
+th{background:#e8eff8}
+.small{font-size:13px;color:#64748b}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.danger{background:#b42318}
+@media(max-width:650px){.layout{display:block}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}main{padding:12px}}
 </style>
 </head>
 <body>
+
 <header>
-<h2>🏫 School Report Portal</h2>
-<p>Student • Teacher • Examination Management</p>
+<h1>पीएम श्री जवाहर नवोदय विद्यालय</h1>
+<h2>शाजापुर – अरनियाकलां, मध्य प्रदेश</h2>
+<p>School Management & Examination Portal</p>
 </header>
 
 <div id="login" class="login">
-<h2>Portal Login</h2>
-<select id="role"><option value="principal">Principal</option><option value="teacher">Teacher</option></select>
+<h2>Login</h2>
 <input id="username" placeholder="Username">
 <input id="password" type="password" placeholder="Password">
-<button onclick="login()" style="width:100%">Login</button>
-<p id="error" style="color:red"></p>
-<p class="small">Demo: Principal admin / 1234<br>Teacher teacher / 1234</p>
+<button onclick="loginUser()">Login करें</button>
+<p class="small">Demo Principal: admin / 1234</p>
+<p class="small">Demo Teacher: teacher / 1234</p>
+<p id="loginMsg"></p>
 </div>
 
-<div id="portal" class="layout hidden">
-<aside>
-<h3>MAIN MENU</h3>
-<p id="userLabel"></p>
-<button onclick="show('dashboard')">🏠 Dashboard</button>
-<button onclick="show('teachers')" class="admin">👨‍🏫 Teachers</button>
-<button onclick="show('students')">👨‍🎓 Students</button>
-<button onclick="show('subjects')" class="admin">📚 Subjects</button>
-<button onclick="show('exams')">📝 Exams</button>
-<button onclick="show('marks')">📊 Marks</button>
-<button onclick="show('reports')">📄 Reports</button>
-<button onclick="logout()">🚪 Logout</button>
-</aside>
-
-<main>
-<section id="dashboard" class="page active">
-<h2>Dashboard</h2>
-<div class="cards">
-<div class="card">Total Teachers<h2 id="tc">0</h2></div>
-<div class="card">Total Students<h2 id="sc">0</h2></div>
-<div class="card">Total Subjects<h2 id="subc">0</h2></div>
-<div class="card">Total Exams<h2 id="ec">0</h2></div>
-</div>
-<div class="panel"><h3>Welcome to School Report Portal</h3>
-<p>Academic Session 2026–27</p>
-<p>Classes 6 to 12 | Sections A and B</p></div>
-</section>
-
-<section id="teachers" class="page">
-<h2>Teacher Management</h2>
-<div class="panel">
-<h3>Add Teacher</h3>
-<input id="tname" placeholder="Teacher Name">
-<input id="tuser" placeholder="Username">
-<input id="tpass" placeholder="Password">
-<label>Classes</label>
-<div id="teacherClasses"></div>
-<label>Sections</label>
-<div id="teacherSections">
-<label><input type="checkbox" value="A"> A</label>
-<label><input type="checkbox" value="B"> B</label>
-</div>
-<label>Subjects</label>
-<div id="teacherSubjects"></div>
-<button onclick="addTeacher()">Save Teacher</button>
-</div>
-<div class="panel">
-<h3>Teacher List</h3>
-<table><thead><tr><th>Name</th><th>Username</th><th>Classes</th><th>Sections</th><th>Subjects</th></tr></thead><tbody id="teacherList"></tbody></table>
-</div>
-</section>
-
-<section id="subjects" class="page">
-<h2>Subject Management</h2>
-<div class="panel">
-<input id="newSubject" placeholder="Subject Name">
-<button onclick="addSubject()">Add Subject</button>
-</div>
-<div class="panel"><h3>Available Subjects</h3><div id="subjectList"></div></div>
-</section>
-
-<section id="students" class="page">
-<h2>Student Management</h2>
-<div class="panel">
-<input id="sname" placeholder="Student Name">
-<input id="roll" placeholder="Roll Number">
-<select id="sclass" onchange="studentSubjects()">
-<option value="">Select Class</option>
-</select>
-<select id="ssection"><option value="">Select Section</option><option>A</option><option>B</option></select>
-<button onclick="addStudent()">Add Student</button>
-</div>
-<div class="panel">
-<h3>Student List</h3>
-<table><thead><tr><th>Name</th><th>Roll</th><th>Class</th><th>Section</th></tr></thead><tbody id="studentList"></tbody></table>
-</div>
-</section>
-
-<section id="exams" class="page">
-<h2>Exam & Test Management</h2>
-<div class="panel">
-<input id="examName" placeholder="Exam / Test Name">
-<select id="examClass" onchange="examSubjects()"></select>
-<select id="examSection"><option>A</option><option>B</option></select>
-<select id="examSubject"></select>
-<input id="maxMarks" type="number" placeholder="Maximum Marks">
-<input id="examDate" type="date">
-<button onclick="addExam()">Add Examination</button>
-</div>
-<div class="panel">
-<table><thead><tr><th>Exam</th><th>Class</th><th>Section</th><th>Subject</th><th>Maximum Marks</th></tr></thead><tbody id="examList"></tbody></table>
-</div>
-</section>
-
-<section id="marks" class="page">
-<h2>Student Marks Entry</h2>
-<div class="panel">
-<select id="markExam" onchange="markStudents()"></select>
-<select id="markStudent"></select>
-<input id="obtained" type="number" placeholder="Obtained Marks">
-<button onclick="addMarks()">Save Marks</button>
-</div>
-<div class="panel">
-<table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th></tr></thead><tbody id="marksList"></tbody></table>
-</div>
-</section>
-
-<section id="reports" class="page">
-<h2>Student Report</h2>
-<div class="panel">
-<select id="reportStudent" onchange="makeReport()"></select>
-<div id="reportResult"></div>
-<button onclick="window.print()">Print Report</button>
-</div>
-</section>
-</main>
+<div id="app" class="layout hidden">
+<nav>
+<button onclick="page('dashboard')">🏠 Dashboard</button>
+<button onclick="page('teachers')" id="teacherMenu">👨‍🏫 Teachers</button>
+<button onclick="page('students')">👨‍🎓 Students</button>
+<button onclick="page('exams')">📝 Exams / Tests</button>
+<button onclick="page('marks')">📊 Marks Entry</button>
+<button onclick="page('reports')">📄 Reports</button>
+<button onclick="logout()" class="danger">Logout</button>
+</nav>
+<main id="content"></main>
 </div>
 
 <script>
-const classes=['6','7','8','9','10','11','12'];
-let subjects=JSON.parse(localStorage.getItem('sp_subjects')||'["English","Hindi","Mathematics","Science","Social Science","Sanskrit","Computer"]');
-let teachers=JSON.parse(localStorage.getItem('sp_teachers')||'[]');
-let students=JSON.parse(localStorage.getItem('sp_students')||'[]');
-let exams=JSON.parse(localStorage.getItem('sp_exams')||'[]');
-let marks=JSON.parse(localStorage.getItem('sp_marks')||'[]');
-let current=null;
-
-function save(){
-localStorage.setItem('sp_subjects',JSON.stringify(subjects));
-localStorage.setItem('sp_teachers',JSON.stringify(teachers));
-localStorage.setItem('sp_students',JSON.stringify(students));
-localStorage.setItem('sp_exams',JSON.stringify(exams));
-localStorage.setItem('sp_marks',JSON.stringify(marks));
-render();
-}
-function login(){
-let role=document.getElementById('role').value;
-let u=document.getElementById('username').value.trim();
-let p=document.getElementById('password').value;
+const $=id=>document.getElementById(id);
+const get=(key)=>JSON.parse(localStorage.getItem("jnv_"+key)||"[]");
+const save=(key,data)=>localStorage.setItem("jnv_"+key,JSON.stringify(data));
 let user=null;
-if(role==='principal'&&u==='admin'&&p==='1234')user={role:'principal',name:'Principal'};
-if(role==='teacher'&&u==='teacher'&&p==='1234')user={role:'teacher',name:'Demo Teacher',classes:classes,sections:['A','B'],subjects:subjects};
-let real=teachers.find(t=>t.username===u&&t.password===p);
-if(role==='teacher'&&real)user={...real,role:'teacher'};
-if(!user){error.textContent='Invalid Login Details';return}
-current=user;
-error.textContent='';
-document.getElementById('login').classList.add('hidden');
-document.getElementById('portal').classList.remove('hidden');
-userLabel.textContent=user.name+' ('+user.role+')';
-document.querySelectorAll('.admin').forEach(b=>b.style.display=user.role==='principal'?'block':'none');
-render();
-show('dashboard');
+
+const defaultSubjects={
+"6":["Hindi","English","Mathematics","Science","Social Science","Sanskrit","Odia","Computer/ICT"],
+"7":["Hindi","English","Mathematics","Science","Social Science","Sanskrit","Odia","Computer/ICT"],
+"8":["Hindi","English","Mathematics","Science","Social Science","Sanskrit","Odia","Computer/ICT"],
+"9":["Hindi","English","Mathematics","Science","Social Science","Sanskrit","Odia","IT"],
+"10":["Hindi","English","Mathematics","Science","Social Science","Sanskrit","Odia","IT"],
+"11":["English","Physics","Chemistry","Mathematics","Biology","History","Geography","Political Science","Economics","Computer Science","Physical Education"],
+"12":["English","Physics","Chemistry","Mathematics","Biology","History","Geography","Political Science","Economics","Computer Science","Physical Education"]
+};
+
+function subjects(cls,stream){
+ let list=defaultSubjects[cls]||[];
+ if(cls==="11"||cls==="12"){
+  if(stream==="Science - PCM") list=["English","Physics","Chemistry","Mathematics","Computer Science","Physical Education"];
+  if(stream==="Science - PCB") list=["English","Physics","Chemistry","Biology","Physical Education"];
+  if(stream==="Humanities") list=["English","History","Geography","Political Science","Economics","Physical Education"];
+ }
+ return list;
 }
-function logout(){
-current=null;
-portal.classList.add('hidden');
-document.getElementById('login').classList.remove('hidden');
-username.value='';password.value='';
+function loginUser(){
+ let u=$("username").value.trim(),p=$("password").value;
+ if(u==="admin"&&p==="1234") user={role:"Principal",name:"Principal"};
+ else if(u==="teacher"&&p==="1234") user={role:"Teacher",name:"Demo Teacher"};
+ else{
+  let t=get("teachers").find(x=>x.username===u&&x.password===p);
+  if(t)user={role:"Teacher",name:t.name,classes:t.classes,sections:t.sections,subjects:t.subjects};
+ }
+ if(!user){$("loginMsg").innerText="गलत Username या Password";return}
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("teacherMenu").style.display=user.role==="Principal"?"block":"none";
+ page("dashboard");
 }
-function show(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-render();
+function logout(){user=null;$("app").classList.add("hidden");$("login").classList.remove("hidden")}
+function page(name){
+ let c=$("content");
+ if(name==="dashboard"){
+ let s=get("students"),e=get("exams"),t=get("teachers");
+ c.innerHTML=`<h2>Welcome, ${user.name}</h2><div class="grid">
+ <div class="stat"><b>${s.length}</b> Total Students</div>
+ <div class="stat"><b>${e.length}</b> Exams / Tests</div>
+ <div class="stat"><b>${t.length}</b> Teachers</div>
+ <div class="stat"><b>6–12</b> Classes</div></div>
+ <div class="card"><h3>विद्यालय पोर्टल</h3>यहाँ स्कूल के विद्यार्थियों, शिक्षकों, परीक्षाओं और परिणामों का रिकॉर्ड रखा जाएगा।</div>`;
+ }
+ if(name==="teachers") renderTeachers();
+ if(name==="students") renderStudents();
+ if(name==="exams") renderExams();
+ if(name==="marks") renderMarks();
+ if(name==="reports") renderReports();
 }
-function allowed(s){return current.role==='principal'||(current.classes.includes(s.cls)&&current.sections.includes(s.section))}
-function addSubject(){
-let s=newSubject.value.trim();
-if(!s)return alert('Enter subject');
-if(subjects.includes(s))return alert('Subject already exists');
-subjects.push(s);newSubject.value='';save();
+function classOptions(){
+ return Array.from({length:7},(_,i)=>`<option>${i+6}</option>`).join("");
+}
+function streamOptions(){
+ return `<option value="">लागू नहीं</option><option>Science - PCM</option><option>Science - PCB</option><option>Humanities</option>`;
+}
+function renderTeachers(){
+ if(user.role!=="Principal"){page("dashboard");return}
+ $("content").innerHTML=`<h2>Teachers Management</h2><div class="card">
+ <input id="tname" placeholder="Teacher Name">
+ <input id="tuser" placeholder="Username">
+ <input id="tpass" placeholder="Password">
+ <label>Assigned Classes (comma separated, e.g. 6,7,8)</label>
+ <input id="tclasses" placeholder="6,7,8">
+ <label>Sections</label><select id="tsections"><option>A,B</option><option>A</option><option>B</option></select>
+ <label>Subjects (comma separated)</label><input id="tsubjects" placeholder="Hindi, English, Mathematics">
+ <button onclick="addTeacher()">Teacher जोड़ें</button></div><div class="card"><h3>Teacher List</h3><div id="teacherList"></div></div>`;
+ showTeachers();
 }
 function addTeacher(){
-let name=tname.value.trim(),username=tuser.value.trim(),password=tpass.value;
-let cls=[...document.querySelectorAll('.tclass:checked')].map(x=>x.value);
-let sec=[...document.querySelectorAll('#teacherSections input:checked')].map(x=>x.value);
-let sub=[...document.querySelectorAll('.tsub:checked')].map(x=>x.value);
-if(!name||!username||!password||!cls.length||!sec.length||!sub.length)return alert('Fill all teacher details and assignments');
-if(teachers.some(t=>t.username===username))return alert('Username already exists');
-teachers.push({name,username,password,classes:cls,sections:sec,subjects:sub});
-tname.value='';tuser.value='';tpass.value='';
-document.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);
-save();
+ let a=get("teachers");
+ let username=$("tuser").value.trim();
+ if(!$("tname").value||!username||!$("tpass").value){alert("सभी जरूरी जानकारी भरें");return}
+ if(a.some(x=>x.username===username)){alert("यह username पहले से है");return}
+ a.push({name:$("tname").value,username,password:$("tpass").value,classes:$("tclasses").value.split(",").map(x=>x.trim()),sections:$("tsections").value.split(","),subjects:$("tsubjects").value.split(",").map(x=>x.trim())});
+ save("teachers",a);showTeachers();alert("Teacher जोड़ दिया गया");
+}
+function showTeachers(){
+ $("teacherList").innerHTML=get("teachers").map(t=>`<p>${t.name} | ${t.username} | Classes: ${t.classes.join(", ")}</p>`).join("")||"अभी कोई Teacher नहीं है";
+}
+function allowedClass(cls,sec,sub){
+ if(user.role==="Principal")return true;
+ if(!user.classes)return true;
+ return user.classes.includes(cls)&&user.sections.includes(sec)&&user.subjects.includes(sub);
+}
+function renderStudents(){
+ $("content").innerHTML=`<h2>Students</h2><div class="card">
+ <input id="sname" placeholder="Student Name"><input id="roll" placeholder="Roll Number">
+ <div class="row"><select id="sclass" onchange="studentStream()">${classOptions()}</select>
+ <select id="ssection"><option>A</option><option>B</option></select>
+ <select id="sstream">${streamOptions()}</select></div>
+ <button onclick="addStudent()">Student जोड़ें</button></div><div class="card"><h3>Student List</h3><div id="studentList"></div></div>`;
+ showStudents();
+}
+function studentStream(){
+ let cls=$("sclass").value;
+ $("sstream").style.display=(+cls>=11)?"block":"none";
 }
 function addStudent(){
-let name=sname.value.trim(),rollNo=roll.value.trim(),cls=sclass.value,section=ssection.value;
-if(!name||!rollNo||!cls||!section)return alert('Fill all details');
-if(students.some(s=>s.roll===rollNo&&s.cls===cls&&s.section===section))return alert('Roll already exists in this class');
-if(current.role==='teacher'&&(!current.classes.includes(cls)||!current.sections.includes(section)))return alert('Not assigned to this class');
-students.push({name,roll:rollNo,cls,section});
-sname.value='';roll.value='';
-save();
+ let name=$("sname").value,roll=$("roll").value,cls=$("sclass").value,sec=$("ssection").value,stream=$("sstream").value;
+ if(!name||!roll){alert("नाम और Roll Number भरें");return}
+ if(!allowedClass(cls,sec,"")){alert("आप इस कक्षा के लिए अधिकृत नहीं हैं");return}
+ let a=get("students");
+ if(a.some(x=>x.roll===roll&&x.cls===cls&&x.sec===sec)){alert("इस Roll Number का विद्यार्थी मौजूद है");return}
+ a.push({id:Date.now(),name,roll,cls,sec,stream});
+ save("students",a);showStudents();alert("Student जोड़ दिया गया");
+}
+function showStudents(){
+ let a=get("students");
+ $("studentList").innerHTML=`<table><tr><th>Name</th><th>Roll</th><th>Class</th><th>Section</th><th>Stream</th></tr>${a.map(s=>`<tr><td>${s.name}</td><td>${s.roll}</td><td>${s.cls}</td><td>${s.sec}</td><td>${s.stream||"-"}</td></tr>`).join("")}</table>`;
+}
+function renderExams(){
+ $("content").innerHTML=`<h2>Exams / Tests</h2><div class="card">
+ <input id="ename" placeholder="Exam/Test Name (Unit Test 1, Half Yearly...)">
+ <div class="row"><select id="eclass" onchange="examSubjects()">${classOptions()}</select>
+ <select id="esec"><option>A</option><option>B</option></select>
+ <select id="estream">${streamOptions()}</select></div>
+ <select id="esubject"></select>
+ <div class="row"><input id="emax" type="number" placeholder="Maximum Marks"><input id="edate" type="date"></div>
+ <button onclick="addExam()">Exam / Test जोड़ें</button></div><div class="card"><h3>Exam List</h3><div id="examList"></div></div>`;
+ examSubjects();showExams();
+}
+function examSubjects(){
+ let cls=$("eclass").value,stream=$("estream").value;
+ $("esubject").innerHTML=subjects(cls,stream).map(s=>`<option>${s}</option>`).join("");
 }
 function addExam(){
-let name=examName.value.trim(),cls=examClass.value,section=examSection.value,sub=examSubject.value,max=Number(maxMarks.value),date=examDate.value;
-if(!name||!cls||!sub||max<=0)return alert('Fill exam details');
-if(current.role==='teacher'&&(!current.classes.includes(cls)||!current.sections.includes(section)||!current.subjects.includes(sub)))return alert('Not assigned to this class, section or subject');
-exams.push({name,cls,section,sub,max,date});
-save();
+ let cls=$("eclass").value,sec=$("esec").value,sub=$("esubject").value;
+ if(!allowedClass(cls,sec,sub)){alert("आप इस कक्षा/विषय के लिए अधिकृत नहीं हैं");return}
+ let name=$("ename").value,max=+$("emax").value;
+ if(!name||max<=0){alert("Exam Name और Maximum Marks भरें");return}
+ let a=get("exams");
+ a.push({id:Date.now(),name,cls,sec,stream:$("estream").value,subject:sub,max,date:$("edate").value});
+ save("exams",a);showExams();alert("Exam जोड़ दिया गया");
+}
+function showExams(){
+ $("examList").innerHTML=get("exams").map(e=>`<p>${e.name} | Class ${e.cls}${e.sec} | ${e.subject} | Max: ${e.max}</p>`).join("")||"अभी कोई परीक्षा नहीं जोड़ी गई";
+}
+function renderMarks(){
+ let exams=get("exams");
+ $("content").innerHTML=`<h2>Marks Entry</h2><div class="card">
+ <label>Exam चुनें</label><select id="mexam" onchange="markStudents()">${exams.map(e=>`<option value="${e.id}">${e.name} - ${e.cls}${e.sec} - ${e.subject}</option>`).join("")}</select>
+ <div id="markArea"></div></div>`;
+ markStudents();
 }
 function markStudents(){
-let e=exams[Number(markExam.value)];
-let list=students.map((s,i)=>({s,i})).filter(x=>e&&x.s.cls===e.cls&&x.s.section===e.section&&allowed(x.s));
-markStudent.innerHTML=list.map(x=>`<option value="${x.i}">${esc(x.s.name)} - ${esc(x.s.roll)}</option>`).join('');
+ let exam=get("exams").find(e=>e.id==$("mexam").value);
+ if(!exam){$("markArea").innerHTML="पहले Exam बनाएं";return}
+ if(!allowedClass(exam.cls,exam.sec,exam.subject)){$("markArea").innerHTML="आप इस विषय के लिए अधिकृत नहीं हैं";return}
+ let students=get("students").filter(s=>s.cls===exam.cls&&s.sec===exam.sec);
+ $("markArea").innerHTML=students.map(s=>{
+ let old=get("marks").find(m=>m.exam==exam.id&&m.student==s.id);
+ return `<div class="row"><div>${s.name} (Roll ${s.roll})</div><input id="mark_${s.id}" type="number" min="0" max="${exam.max}" placeholder="Marks / ${exam.max}" value="${old?old.value:""}"></div>`;
+ }).join("")+`<button onclick="saveMarks()">Marks Save करें</button>`;
 }
-function addMarks(){
-let ei=Number(markExam.value),si=Number(markStudent.value),v=Number(obtained.value),e=exams[ei],s=students[si];
-if(!e||!s||obtained.value===''||v<0||v>e.max)return alert('Check marks');
-if(!allowed(s))return alert('Not allowed');
-if(current.role==='teacher'&&!current.subjects.includes(e.sub))return alert('Subject not assigned');
-let existing=marks.find(m=>m.ei===ei&&m.si===si);
-if(existing)existing.v=v;else marks.push({ei,si,v});
-obtained.value='';save();
+function saveMarks(){
+ let exam=get("exams").find(e=>e.id==$("mexam").value);
+ if(!exam)return;
+ let a=get("marks");
+ get("students").filter(s=>s.cls===exam.cls&&s.sec===exam.sec).forEach(s=>{
+ let el=$("mark_"+s.id);if(!el)return;
+ let val=el.value;if(val==="")return;
+ if(+val<0||+val>exam.max){alert("Marks 0 से "+exam.max+" के बीच होने चाहिए");return}
+ let old=a.find(m=>m.exam==exam.id&&m.student==s.id);
+ if(old)old.value=+val;
+ else a.push({exam:exam.id,student:s.id,value:+val});
+ });
+ save("marks",a);alert("Marks Save हो गए");
 }
-function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){
-let visibleStudents=students.map((s,i)=>({s,i})).filter(x=>allowed(x.s));
-let visibleExams=exams.map((e,i)=>({e,i})).filter(x=>current.role==='principal'||(current.classes.includes(x.e.cls)&&current.sections.includes(x.e.section)&&current.subjects.includes(x.e.sub)));
-tc.textContent=teachers.length;sc.textContent=visibleStudents.length;subc.textContent=subjects.length;ec.textContent=visibleExams.length;
-teacherClasses.innerHTML=classes.map(c=>`<label><input type="checkbox" class="tclass" value="${c}">${c} </label>`).join('');
-teacherSubjects.innerHTML=subjects.map(s=>`<label><input type="checkbox" class="tsub" value="${esc(s)}">${esc(s)} </label>`).join('');
-subjectList.innerHTML=subjects.map(s=>`<span class="card">${esc(s)}</span>`).join(' ');
-studentList.innerHTML=visibleStudents.map(({s})=>`<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td><td>${s.cls}</td><td>${s.section}</td></tr>`).join('');
-examList.innerHTML=visibleExams.map(({e})=>`<tr><td>${esc(e.name)}</td><td>${e.cls}</td><td>${e.section}</td><td>${esc(e.sub)}</td><td>${e.max}</td></tr>`).join('');
-teacherList.innerHTML=teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.username)}</td><td>${t.classes.join(', ')}</td><td>${t.sections.join(', ')}</td><td>${t.subjects.map(esc).join(', ')}</td></tr>`).join('');
-sclass.innerHTML='<option value="">Select Class</option>'+classes.filter(c=>current.role==='principal'||current.classes.includes(c)).map(c=>`<option>${c}</option>`).join('');
-examClass.innerHTML=classes.filter(c=>current.role==='principal'||current.classes.includes(c)).map(c=>`<option>${c}</option>`).join('');
-examSubjects();
-markExam.innerHTML=visibleExams.map(({e,i})=>`<option value="${i}">${esc(e.name)} - ${esc(e.sub)} - ${e.cls}${e.section}</option>`).join('');
-markStudents();
-reportStudent.innerHTML='<option value="">Select Student</option>'+visibleStudents.map(({s,i})=>`<option value="${i}">${esc(s.name)} - ${s.cls}${s.section}</option>`).join('');
-marksList.innerHTML=marks.map(m=>({m,s:students[m.si],e:exams[m.ei]})).filter(x=>x.s&&x.e&&allowed(x.s)&&(current.role==='principal'||current.subjects.includes(x.e.sub))).map(x=>`<tr><td>${esc(x.s.name)}</td><td>${esc(x.e.name)}</td><td>${esc(x.e.sub)}</td><td>${x.m.v}/${x.e.max}</td></tr>`).join('');
+function renderReports(){
+ let students=get("students");
+ $("content").innerHTML=`<h2>Student Reports</h2><div class="card"><select id="rstudent">${students.map(s=>`<option value="${s.id}">${s.name} - ${s.cls}${s.sec} - Roll ${s.roll}</option>`).join("")}</select><button onclick="showReport()">Report देखें</button><div id="reportArea"></div></div>`;
 }
-function studentSubjects(){}
-function examSubjects(){
-let c=examClass.value;
-examSubject.innerHTML=subjects.filter(s=>current.role==='principal'||current.subjects.includes(s)).map(s=>`<option>${esc(s)}</option>`).join('');
-}
-function makeReport(){
-let i=Number(reportStudent.value),s=students[i];
-if(!s){reportResult.innerHTML='';return}
-let rows=marks.filter(m=>m.si===i).map(m=>{let e=exams[m.ei];return e?`<tr><td>${esc(e.name)}</td><td>${esc(e.sub)}</td><td>${m.v}/${e.max}</td></tr>`:''}).join('');
-reportResult.innerHTML=`<h3>${esc(s.name)} | Class ${s.cls}${s.section} | Roll ${esc(s.roll)}</h3><table><tr><th>Exam</th><th>Subject</th><th>Marks</th></tr>${rows}</table>`;
-}
-renderLoginSetup();
-function renderLoginSetup(){
-teacherClasses.innerHTML=classes.map(c=>`<label><input type="checkbox" class="tclass" value="${c}">${c} </label>`).join('');
-teacherSubjects.innerHTML=subjects.map(s=>`<label><input type="checkbox" class="tsub" value="${esc(s)}">${esc(s)} </label>`).join('');
+function showReport(){
+ let s=get("students").find(x=>x.id==$("rstudent").value);
+ if(!s)return;
+ let marks=get("marks"),exams=get("exams");
+ let rows=marks.filter(m=>m.student===s.id).map(m=>{
+ let e=exams.find(x=>x.id==m.exam);return e?`<tr><td>${e.name}</td><td>${e.subject}</td><td>${m.value}/${e.max}</td><td>${(m.value/e.max*100).toFixed(1)}%</td></tr>`:"";
+ }).join("");
+ $("reportArea").innerHTML=`<h3>पीएम श्री जवाहर नवोदय विद्यालय, शाजापुर</h3><h4>${s.name} | Class ${s.cls}${s.sec} | Roll ${s.roll}</h4><table><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Percentage</th></tr>${rows}</table><button onclick="window.print()">Print / Save PDF</button>`;
 }
 </script>
 </body>
