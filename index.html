@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Report Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f4fa;color:#202b43}
+header{background:#172554;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#cbd5e1}
+.layout{display:flex;min-height:calc(100vh - 90px)}
+aside{width:230px;background:#1e293b;padding:20px;color:white}
+aside h3{color:#93c5fd}
+nav button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:7px;text-align:left;background:#334155;color:white;cursor:pointer;font-size:15px}
+nav button:hover{background:#2563eb}
+main{padding:25px;flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px #0001}
+.card h2{font-size:28px;color:#2563eb;margin:8px 0}
+.panel{background:white;margin-top:22px;padding:22px;border-radius:12px;box-shadow:0 3px 12px #0001}
+input,select{padding:11px;border:1px solid #cbd5e1;border-radius:6px;margin:5px;max-width:100%}
+.action{background:#2563eb;color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer;margin:5px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#eff6ff}
+.section{display:none}
+.section.active{display:block}
+@media(max-width:650px){.layout{display:block}aside{width:100%}nav{display:grid;grid-template-columns:1fr 1fr}main{padding:14px}.panel{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏫 School Report Portal</h1>
+<p>Student Management & Examination System</p>
+</header>
+<div class="layout">
+<aside>
+<h3>MAIN MENU</h3>
+<nav>
+<button onclick="show('dashboard')">🏠 Dashboard</button>
+<button onclick="show('students')">👨‍🎓 Students</button>
+<button onclick="show('exams')">📝 Exams & Tests</button>
+<button onclick="show('marks')">📊 Student Marks</button>
+<button onclick="show('reports')">📄 Reports</button>
+</nav>
+</aside>
+<main>
+<section id="dashboard" class="section active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card">Total Students<h2 id="totalStudents">0</h2></div>
+<div class="card">Total Exams<h2 id="totalExams">0</h2></div>
+<div class="card">Marks Entries<h2 id="totalMarks">0</h2></div>
+<div class="card">School Classes<h2>6–12</h2></div>
+</div>
+<div class="panel">
+<h3>Welcome to School Report Portal</h3>
+<p>Manage students, examinations, tests and academic performance from one place.</p>
+</div>
+</section>
+
+<section id="students" class="section">
+<h2>Student Management</h2>
+<div class="panel">
+<h3>Add New Student</h3>
+<input id="studentName" placeholder="Student Name">
+<input id="roll" placeholder="Roll Number">
+<select id="studentClass">
+<option value="">Select Class</option>
+<option>6</option><option>7</option><option>8</option>
+<option>9</option><option>10</option><option>11</option><option>12</option>
+</select>
+<button class="action" onclick="addStudent()">Add Student</button>
+</div>
+<div class="panel">
+<h3>Student List</h3>
+<table><thead><tr><th>Name</th><th>Roll</th><th>Class</th></tr></thead>
+<tbody id="studentList"></tbody></table>
+</div>
+</section>
+
+<section id="exams" class="section">
+<h2>Exams & Tests</h2>
+<div class="panel">
+<h3>Add Examination</h3>
+<input id="examName" placeholder="Exam / Test Name">
+<select id="examClass">
+<option value="">Select Class</option>
+<option>6</option><option>7</option><option>8</option>
+<option>9</option><option>10</option><option>11</option><option>12</option>
+</select>
+<input id="subject" placeholder="Subject">
+<input id="maxMarks" type="number" placeholder="Maximum Marks">
+<button class="action" onclick="addExam()">Add Exam</button>
+</div>
+<div class="panel">
+<h3>Examination List</h3>
+<table><thead><tr><th>Exam</th><th>Class</th><th>Subject</th><th>Maximum Marks</th></tr></thead>
+<tbody id="examList"></tbody></table>
+</div>
+</section>
+
+<section id="marks" class="section">
+<h2>Student Marks Entry</h2>
+<div class="panel">
+<select id="markStudent"></select>
+<select id="markExam"></select>
+<input id="obtained" type="number" placeholder="Obtained Marks">
+<button class="action" onclick="addMarks()">Save Marks</button>
+</div>
+<div class="panel">
+<h3>Marks Records</h3>
+<table><thead><tr><th>Student</th><th>Exam</th><th>Marks</th></tr></thead>
+<tbody id="marksList"></tbody></table>
+</div>
+</section>
+
+<section id="reports" class="section">
+<h2>Student Performance Reports</h2>
+<div class="panel">
+<p>Select a student to view their examination records.</p>
+<select id="reportStudent" onchange="makeReport()"></select>
+<div id="reportResult"></div>
+<button class="action" onclick="window.print()">Print Report</button>
+</div>
+</section>
+</main>
+</div>
+<script>
+let students=JSON.parse(localStorage.getItem('students')||'[]');
+let exams=JSON.parse(localStorage.getItem('exams')||'[]');
+let marks=JSON.parse(localStorage.getItem('marks')||'[]');
+
+function save(){
+localStorage.setItem('students',JSON.stringify(students));
+localStorage.setItem('exams',JSON.stringify(exams));
+localStorage.setItem('marks',JSON.stringify(marks));
+render();
+}
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+render();
+}
+function addStudent(){
+let name=document.getElementById('studentName').value.trim();
+let roll=document.getElementById('roll').value.trim();
+let cls=document.getElementById('studentClass').value;
+if(!name||!roll||!cls){alert('Please fill all student details');return}
+students.push({name,roll,cls});
+document.getElementById('studentName').value='';
+document.getElementById('roll').value='';
+save();
+}
+function addExam(){
+let name=document.getElementById('examName').value.trim();
+let cls=document.getElementById('examClass').value;
+let subject=document.getElementById('subject').value.trim();
+let max=Number(document.getElementById('maxMarks').value);
+if(!name||!cls||!subject||max<=0){alert('Please fill all exam details');return}
+exams.push({name,cls,subject,max});
+save();
+}
+function addMarks(){
+let si=Number(document.getElementById('markStudent').value);
+let ei=Number(document.getElementById('markExam').value);
+let obtained=Number(document.getElementById('obtained').value);
+if(!students[si]||!exams[ei]||document.getElementById('obtained').value===''||obtained<0||obtained>exams[ei].max){alert('Please check student, exam and marks');return}
+if(students[si].cls!==exams[ei].cls){alert('Student and exam class do not match');return}
+marks.push({si,ei,obtained});
+document.getElementById('obtained').value='';
+save();
+}
+function render(){
+document.getElementById('totalStudents').textContent=students.length;
+document.getElementById('totalExams').textContent=exams.length;
+document.getElementById('totalMarks').textContent=marks.length;
+document.getElementById('studentList').innerHTML=students.map(s=>`<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.roll)}</td><td>${s.cls}</td></tr>`).join('');
+document.getElementById('examList').innerHTML=exams.map(e=>`<tr><td>${escapeHTML(e.name)}</td><td>${e.cls}</td><td>${escapeHTML(e.subject)}</td><td>${e.max}</td></tr>`).join('');
+document.getElementById('marksList').innerHTML=marks.map(m=>`<tr><td>${escapeHTML(students[m.si]?.name||'')}</td><td>${escapeHTML(exams[m.ei]?.name||'')}</td><td>${m.obtained}</td></tr>`).join('');
+document.getElementById('markStudent').innerHTML=students.map((s,i)=>`<option value="${i}">${escapeHTML(s.name)} - Class ${s.cls}</option>`).join('');
+document.getElementById('markExam').innerHTML=exams.map((e,i)=>`<option value="${i}">${escapeHTML(e.name)} - ${escapeHTML(e.subject)}</option>`).join('');
+document.getElementById('reportStudent').innerHTML='<option value="">Select Student</option>'+students.map((s,i)=>`<option value="${i}">${escapeHTML(s.name)} - Class ${s.cls}</option>`).join('');
+}
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function makeReport(){
+let i=document.getElementById('reportStudent').value;
+if(i===''){document.getElementById('reportResult').innerHTML='';return}
+let s=students[Number(i)];
+let rows=marks.filter(m=>m.si===Number(i)).map(m=>`<tr><td>${escapeHTML(exams[m.ei]?.name||'')}</td><td>${escapeHTML(exams[m.ei]?.subject||'')}</td><td>${m.obtained} / ${exams[m.ei]?.max||0}</td></tr>`).join('');
+document.getElementById('reportResult').innerHTML=`<h3>${escapeHTML(s.name)} | Class ${s.cls} | Roll ${escapeHTML(s.roll)}</h3><table><tr><th>Exam</th><th>Subject</th><th>Marks</th></tr>${rows}</table>`;
+}
+render();
+</script>
+</body>
+</html>
