@@ -52,7 +52,7 @@ h2{color:#123c69}
 <option value="admin">Admin</option>
 <option value="teacher">Teacher</option>
 </select>
-<button style="width:100%" onclick="login()">Login</button>
+<button style="width:100%" onclick="dologin()">Login</button>
 <p class="small">Demo Admin: admin / 1234</p>
 <p class="small">Demo Teacher: teacher / 1234</p>
 <p id="loginError" style="color:red"></p>
@@ -212,15 +212,25 @@ function persist(){
 Object.keys(db).forEach(k=>localStorage.setItem('school_'+k,JSON.stringify(db[k])));
 updateDashboard();
 }
-function login(){
-let u=username.value.trim(),p=password.value,r=role.value;
-if((r==='admin'&&u==='admin'&&p==='1234')||(r==='teacher'&&u==='teacher'&&p==='1234')||(r==='teacher'&&db.teachers.some(t=>t.username===u))){
+function doLogin(){
+let u=document.getElementById('username').value.trim();
+let p=document.getElementById('password').value;
+let r=document.getElementById('role').value;
+
+let error=document.getElementById('loginError');
+
+if(
+(r==='admin' && u==='admin' && p==='1234') ||
+(r==='teacher' && u==='teacher' && p==='1234')
+){
 currentRole=r;
-login.style.display='none';
-app.classList.remove('hidden');
-welcome.textContent='Logged in as '+r.toUpperCase();
+document.getElementById('login').style.display='none';
+document.getElementById('app').classList.remove('hidden');
+document.getElementById('welcome').textContent='Logged in as '+r.toUpperCase();
 page('home');
-}else loginError.textContent='Incorrect username or password';
+}else{
+error.textContent='Incorrect username or password';
+}
 }
 function logout(){
 app.classList.add('hidden');
