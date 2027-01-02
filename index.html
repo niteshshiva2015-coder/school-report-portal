@@ -3,175 +3,376 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JNV Shajapur School Portal</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
 header{background:#123c69;color:white;padding:20px}
-header h2{margin:0 0 6px}
-header p{margin:0;color:#dbeafe}
-nav{background:#fff;padding:12px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px #0001}
-button{border:0;border-radius:7px;padding:11px 16px;background:#1769aa;color:white;cursor:pointer}
-button:hover{background:#0c4778}
-main{padding:20px;max-width:1100px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 10px #0001;cursor:pointer}
-.card h3{margin:0 0 12px;color:#31516e}
+header h2{margin:0 0 5px}
+nav{background:white;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
+button{background:#1769aa;color:white;border:0;padding:11px 15px;border-radius:7px;cursor:pointer}
+button:hover{background:#104c7b}
+main{max-width:1200px;margin:auto;padding:20px}
+.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.card,.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:15px}
+.card{cursor:pointer}
 .number{font-size:30px;font-weight:bold;color:#1769aa}
-.panel{background:white;padding:20px;border-radius:12px;margin-top:20px}
+input,select{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:6px}
+label{font-weight:bold;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-input,select{padding:11px;border:1px solid #ccd5df;border-radius:7px;width:100%;margin:6px 0 12px}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{border:1px solid #ddd;padding:10px;text-align:left}
-th{background:#eaf2fa}
-.hidden{display:none}
+table{width:100%;border-collapse:collapse;margin-top:15px;background:white}
+td,th{border:1px solid #ddd;padding:9px;text-align:left}
+th{background:#e5eef8}
 .back{background:#555;margin-bottom:15px}
+.danger{background:#bd3030}
+.success{background:#16804a}
+h2{color:#123c69}
+#login{max-width:420px;margin:70px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #0002}
+.small{font-size:13px;color:#64748b}
+@media(max-width:600px){main{padding:12px}nav button{flex:1}}
 </style>
 </head>
 <body>
+
 <header>
 <h2>JNV Shajapur Arniyakla</h2>
 <p>School Management & Academic Report Portal</p>
 </header>
+
+<div id="login">
+<h2>School Portal Login</h2>
+<label>Username</label>
+<input id="username" placeholder="Enter username">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<label>Login As</label>
+<select id="role">
+<option value="admin">Admin</option>
+<option value="teacher">Teacher</option>
+</select>
+<button style="width:100%" onclick="login()">Login</button>
+<p class="small">Demo Admin: admin / 1234</p>
+<p class="small">Demo Teacher: teacher / 1234</p>
+<p id="loginError" style="color:red"></p>
+</div>
+
+<div id="app" class="hidden">
 <nav>
-<button onclick="showPage('home')">Dashboard</button>
-<button onclick="showPage('classes')">Classes</button>
-<button onclick="showPage('students')">Students</button>
-<button onclick="showPage('teachers')">Teachers</button>
-<button onclick="showPage('exams')">Exams</button>
+<button onclick="page('home')">Dashboard</button>
+<button onclick="page('students')">Students</button>
+<button onclick="page('teachers')">Teachers</button>
+<button onclick="page('classes')">Classes</button>
+<button onclick="page('subjects')">Subjects</button>
+<button onclick="page('exams')">Exams</button>
+<button onclick="page('marks')">Marks Entry</button>
+<button onclick="page('attendance')">Attendance</button>
+<button onclick="page('reports')">Reports</button>
+<button class="danger" onclick="logout()">Logout</button>
 </nav>
+
 <main>
 <section id="home">
 <h2>Welcome to School Dashboard</h2>
+<p id="welcome"></p>
 <div class="cards">
-<div class="card" onclick="showPage('students')"><h3>Total Students</h3><div class="number" id="studentCount">0</div></div>
-<div class="card" onclick="showPage('exams')"><h3>Total Exams</h3><div class="number" id="examCount">0</div></div>
-<div class="card" onclick="showPage('teachers')"><h3>Total Teachers</h3><div class="number" id="teacherCount">0</div></div>
-<div class="card" onclick="showPage('classes')"><h3>Total Classes</h3><div class="number">7</div></div>
+<div class="card" onclick="page('students')">Total Students<div class="number" id="cStudents">0</div></div>
+<div class="card" onclick="page('teachers')">Total Teachers<div class="number" id="cTeachers">0</div></div>
+<div class="card" onclick="page('exams')">Total Exams<div class="number" id="cExams">0</div></div>
+<div class="card" onclick="page('classes')">Total Classes<div class="number">7</div></div>
+<div class="card" onclick="page('marks')">Marks Records<div class="number" id="cMarks">0</div></div>
+<div class="card" onclick="page('attendance')">Attendance Records<div class="number" id="cAttendance">0</div></div>
 </div>
 </section>
 
 <section id="classes" class="hidden">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>Classes 6th to 12th</h2>
-<div class="grid" id="classList"></div>
-<div id="sectionArea"></div>
+<button class="back" onclick="page('home')">← Back</button>
+<h2>Class Management</h2>
+<div class="grid" id="classButtons"></div>
+<div id="classInfo"></div>
 </section>
 
 <section id="students" class="hidden">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>Student Management</h2>
+<button class="back" onclick="page('home')">← Back</button>
+<h2>Student Admission</h2>
 <div class="panel">
-<h3>Add Student</h3>
-<input id="sname" placeholder="Student Name">
-<input id="fname" placeholder="Father Name">
-<input id="roll" placeholder="Roll Number">
-<select id="sclass"><option value="">Select Class</option></select>
-<select id="ssection"><option value="">Select Section</option><option>A</option><option>B</option></select>
+<label>Student Name</label><input id="sn" placeholder="Student name">
+<label>Father Name</label><input id="sf" placeholder="Father name">
+<label>Admission Number</label><input id="sa" placeholder="Admission number">
+<label>Roll Number</label><input id="sr" placeholder="Roll number">
+<label>Date of Birth</label><input id="sdob" type="date">
+<label>Class</label><select id="sc"></select>
+<label>Section</label><select id="ss"><option value="">Select Section</option><option>A</option><option>B</option></select>
+<label>Gender</label><select id="sg"><option>Male</option><option>Female</option><option>Other</option></select>
 <button onclick="addStudent()">Save Student</button>
 </div>
 <div class="panel">
 <h3>Student List</h3>
-<div id="studentTable"></div>
+<input id="studentSearch" placeholder="Search student..." oninput="renderStudents()">
+<div id="studentList"></div>
 </div>
 </section>
 
 <section id="teachers" class="hidden">
-<button class="back" onclick="showPage('home')">← Back</button>
+<button class="back" onclick="page('home')">← Back</button>
 <h2>Teacher Management</h2>
 <div class="panel">
-<input id="tname" placeholder="Teacher Name">
-<input id="tsubject" placeholder="Subject">
+<label>Teacher Name</label><input id="tn" placeholder="Teacher name">
+<label>Subject</label><input id="ts" placeholder="Subject">
+<label>Username</label><input id="tu" placeholder="Login username">
 <button onclick="addTeacher()">Add Teacher</button>
-<div id="teacherTable"></div>
+<div id="teacherList"></div>
+</div>
+</section>
+
+<section id="subjects" class="hidden">
+<button class="back" onclick="page('home')">← Back</button>
+<h2>Subject Management</h2>
+<div class="panel">
+<label>Class</label><select id="subClass"></select>
+<label>Subject Name</label><input id="subName" placeholder="Subject name">
+<button onclick="addSubject()">Add Subject</button>
+<div id="subjectList"></div>
 </div>
 </section>
 
 <section id="exams" class="hidden">
-<button class="back" onclick="showPage('home')">← Back</button>
+<button class="back" onclick="page('home')">← Back</button>
 <h2>Exam Management</h2>
 <div class="panel">
-<input id="ename" placeholder="Exam Name (Unit Test, Half Yearly...)">
-<input id="edate" type="date">
+<label>Exam Name</label><input id="en" placeholder="Unit Test / Half Yearly / Annual">
+<label>Exam Date</label><input id="ed" type="date">
+<label>Class</label><select id="ec"></select>
 <button onclick="addExam()">Add Exam</button>
-<div id="examTable"></div>
+<div id="examList"></div>
 </div>
 </section>
-</main>
-<script>
-let students=JSON.parse(localStorage.getItem('jnv_students')||'[]');
-let teachers=JSON.parse(localStorage.getItem('jnv_teachers')||'[]');
-let exams=JSON.parse(localStorage.getItem('jnv_exams')||'[]');
 
-function save(){
-localStorage.setItem('jnv_students',JSON.stringify(students));
-localStorage.setItem('jnv_teachers',JSON.stringify(teachers));
-localStorage.setItem('jnv_exams',JSON.stringify(exams));
-update();
+<section id="marks" class="hidden">
+<button class="back" onclick="page('home')">← Back</button>
+<h2>Student Marks Entry</h2>
+<div class="panel">
+<label>Class</label><select id="mc" onchange="fillMarkStudents()"></select>
+<label>Section</label><select id="ms" onchange="fillMarkStudents()"><option value="">Select Section</option><option>A</option><option>B</option></select>
+<label>Student</label><select id="mstudent"></select>
+<label>Exam</label><select id="me"></select>
+<label>Subject</label><select id="mSubject"></select>
+<label>Maximum Marks</label><input id="maxMarks" type="number" value="100">
+<label>Obtained Marks</label><input id="obtained" type="number" min="0">
+<button onclick="saveMarks()">Save Marks</button>
+<div id="marksList"></div>
+</div>
+</section>
+
+<section id="attendance" class="hidden">
+<button class="back" onclick="page('home')">← Back</button>
+<h2>Attendance Management</h2>
+<div class="panel">
+<label>Class</label><select id="ac" onchange="fillAttendanceStudents()"></select>
+<label>Section</label><select id="as" onchange="fillAttendanceStudents()"><option value="">Select Section</option><option>A</option><option>B</option></select>
+<label>Date</label><input id="ad" type="date">
+<div id="attendanceStudents"></div>
+<button onclick="saveAttendance()">Save Attendance</button>
+<div id="attendanceList"></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<button class="back" onclick="page('home')">← Back</button>
+<h2>School Reports</h2>
+<div class="panel">
+<label>Student</label><select id="reportStudent"></select>
+<button onclick="studentReport()">View Student Result</button>
+<div id="reportOutput"></div>
+</div>
+<div class="panel">
+<h3>Class-wise Marks Report</h3>
+<label>Class</label><select id="reportClass"></select>
+<button onclick="classReport()">View Class Report</button>
+<div id="classReportOutput"></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+const defaults={
+students:[],teachers:[],subjects:[],exams:[],marks:[],attendance:[]
+};
+let db={};
+Object.keys(defaults).forEach(k=>{
+try{db[k]=JSON.parse(localStorage.getItem('school_'+k))||[]}catch(e){db[k]=[]}
+});
+let currentRole='';
+let attendanceDraft=[];
+
+function persist(){
+Object.keys(db).forEach(k=>localStorage.setItem('school_'+k,JSON.stringify(db[k])));
+updateDashboard();
 }
-function showPage(id){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+function login(){
+let u=username.value.trim(),p=password.value,r=role.value;
+if((r==='admin'&&u==='admin'&&p==='1234')||(r==='teacher'&&u==='teacher'&&p==='1234')||(r==='teacher'&&db.teachers.some(t=>t.username===u))){
+currentRole=r;
+login.style.display='none';
+app.classList.remove('hidden');
+welcome.textContent='Logged in as '+r.toUpperCase();
+page('home');
+}else loginError.textContent='Incorrect username or password';
+}
+function logout(){
+app.classList.add('hidden');
+login.style.display='block';
+password.value='';
+}
+function page(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
-if(id==='classes')buildClasses();
+if(id==='classes')renderClasses();
 if(id==='students')renderStudents();
 if(id==='teachers')renderTeachers();
+if(id==='subjects')renderSubjects();
 if(id==='exams')renderExams();
+if(id==='marks')prepareMarks();
+if(id==='attendance')prepareAttendance();
+if(id==='reports')prepareReports();
+updateDashboard();
 }
-function update(){
-studentCount.textContent=students.length;
-teacherCount.textContent=teachers.length;
-examCount.textContent=exams.length;
+function updateDashboard(){
+cStudents.textContent=db.students.length;
+cTeachers.textContent=db.teachers.length;
+cExams.textContent=db.exams.length;
+cMarks.textContent=db.marks.length;
+cAttendance.textContent=db.attendance.length;
 }
-function buildClasses(){
-classList.innerHTML='';
-sclass.innerHTML='<option value="">Select Class</option>';
+function classOptions(id){
+document.getElementById(id).innerHTML='<option value="">Select Class</option>'+Array.from({length:7},(_,i)=>'<option value="'+(i+6)+'">Class '+(i+6)+'</option>').join('');
+}
+function escapeHTML(v){
+return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderClasses(){
+classButtons.innerHTML='';
 for(let n=6;n<=12;n++){
 let b=document.createElement('button');
 b.textContent='Class '+n;
-b.onclick=()=>showSections(n);
-classList.appendChild(b);
-let o=document.createElement('option');
-o.value=n;o.textContent='Class '+n;sclass.appendChild(o);
+b.onclick=()=>classInfo.innerHTML='<div class="panel"><h3>Class '+n+'</h3><p>Section A: '+db.students.filter(s=>s.cls==n&&s.section==='A').length+' students</p><p>Section B: '+db.students.filter(s=>s.cls==n&&s.section==='B').length+' students</p></div>';
+classButtons.appendChild(b);
 }
-}
-function showSections(n){
-sectionArea.innerHTML='<div class="panel"><h3>Class '+n+'</h3><div class="grid"><button onclick="openClass('+n+',\'A\')">Section A</button><button onclick="openClass('+n+',\'B\')">Section B</button></div><div id="classDetails"></div></div>';
-}
-function openClass(n,s){
-let list=students.filter(x=>x.cls==n&&x.section===s);
-document.getElementById('classDetails').innerHTML='<h3>Class '+n+' - Section '+s+'</h3>'+ (list.length?list.map(x=>'<p>'+escapeHTML(x.name)+' | Roll: '+escapeHTML(x.roll)+'</p>').join(''):'<p>No students added yet.</p>');
-}
-function escapeHTML(v){
-return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function addStudent(){
-let name=sname.value.trim(),father=fname.value.trim(),rollno=roll.value.trim(),cls=sclass.value,section=ssection.value;
-if(!name||!cls||!section||!rollno){alert('Please fill Name, Roll, Class and Section');return}
-students.push({name,father,roll:rollno,cls,section});
-sname.value=fname.value=roll.value='';
-save();renderStudents();alert('Student Saved');
+let name=sn.value.trim(),father=sf.value.trim(),adm=sa.value.trim(),roll=sr.value.trim(),cls=sc.value,section=ss.value;
+if(!name||!roll||!cls||!section){alert('Name, Roll, Class and Section required');return}
+if(db.students.some(s=>s.adm===adm&&adm)){alert('Admission number already exists');return}
+db.students.push({id:Date.now(),name,father,adm,roll,dob:sdob.value,cls,section,gender:sg.value});
+persist();renderStudents();
+['sn','sf','sa','sr','sdob'].forEach(id=>document.getElementById(id).value='');
+alert('Student saved');
 }
 function renderStudents(){
-studentTable.innerHTML='<table><tr><th>Name</th><th>Roll</th><th>Class</th><th>Section</th></tr>'+students.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td>'+escapeHTML(x.roll)+'</td><td>'+x.cls+'</td><td>'+x.section+'</td></tr>').join('')+'</table>';
+let q=studentSearch.value.toLowerCase();
+let list=db.students.filter(s=>(s.name+' '+s.roll+' '+s.adm).toLowerCase().includes(q));
+studentList.innerHTML='<table><tr><th>Name</th><th>Father</th><th>Admission No.</th><th>Roll</th><th>Class</th><th>Section</th><th>Action</th></tr>'+list.map(s=>'<tr><td>'+escapeHTML(s.name)+'</td><td>'+escapeHTML(s.father)+'</td><td>'+escapeHTML(s.adm)+'</td><td>'+escapeHTML(s.roll)+'</td><td>'+s.cls+'</td><td>'+s.section+'</td><td><button class="danger" onclick="deleteItem(\'students\','+s.id+')">Delete</button></td></tr>').join('')+'</table>';
 }
 function addTeacher(){
-let name=tname.value.trim(),subject=tsubject.value.trim();
-if(!name)return alert('Enter teacher name');
-teachers.push({name,subject});tname.value=tsubject.value='';save();renderTeachers();
+let name=tn.value.trim(),subject=ts.value.trim(),username=tu.value.trim();
+if(!name||!username)return alert('Name and username required');
+if(db.teachers.some(t=>t.username===username))return alert('Username already exists');
+db.teachers.push({id:Date.now(),name,subject,username});
+persist();renderTeachers();tn.value=ts.value=tu.value='';
 }
 function renderTeachers(){
-teacherTable.innerHTML=teachers.map(x=>'<p>'+escapeHTML(x.name)+' — '+escapeHTML(x.subject)+'</p>').join('');
+teacherList.innerHTML='<table><tr><th>Name</th><th>Subject</th><th>Username</th><th>Action</th></tr>'+db.teachers.map(t=>'<tr><td>'+escapeHTML(t.name)+'</td><td>'+escapeHTML(t.subject)+'</td><td>'+escapeHTML(t.username)+'</td><td><button class="danger" onclick="deleteItem(\'teachers\','+t.id+')">Delete</button></td></tr>').join('')+'</table>';
+}
+function addSubject(){
+let cls=subClass.value,name=subName.value.trim();
+if(!cls||!name)return alert('Select class and subject');
+if(db.subjects.some(s=>s.cls==cls&&s.name.toLowerCase()===name.toLowerCase()))return alert('Subject already added');
+db.subjects.push({id:Date.now(),cls,name});
+persist();renderSubjects();subName.value='';
+}
+function renderSubjects(){
+subjectList.innerHTML='<table><tr><th>Class</th><th>Subject</th><th>Action</th></tr>'+db.subjects.map(s=>'<tr><td>'+s.cls+'</td><td>'+escapeHTML(s.name)+'</td><td><button class="danger" onclick="deleteItem(\'subjects\','+s.id+')">Delete</button></td></tr>').join('')+'</table>';
 }
 function addExam(){
-let name=ename.value.trim(),date=edate.value;
-if(!name)return alert('Enter exam name');
-exams.push({name,date});ename.value=edate.value='';save();renderExams();
+let name=en.value.trim(),cls=ec.value;
+if(!name||!cls)return alert('Exam name and class required');
+db.exams.push({id:Date.now(),name,date:ed.value,cls});
+persist();renderExams();en.value='';ed.value='';
 }
 function renderExams(){
-examTable.innerHTML=exams.map(x=>'<p>'+escapeHTML(x.name)+' — '+escapeHTML(x.date||'Date not set')+'</p>').join('');
+examList.innerHTML='<table><tr><th>Exam</th><th>Date</th><th>Class</th><th>Action</th></tr>'+db.exams.map(e=>'<tr><td>'+escapeHTML(e.name)+'</td><td>'+escapeHTML(e.date)+'</td><td>'+e.cls+'</td><td><button class="danger" onclick="deleteItem(\'exams\','+e.id+')">Delete</button></td></tr>').join('')+'</table>';
 }
-update();
+function prepareMarks(){
+classOptions('mc');
+mstudent.innerHTML='<option value="">Select Student</option>';
+me.innerHTML='<option value="">Select Exam</option>';
+mSubject.innerHTML='<option value="">Select Subject</option>';
+fillMarkStudents();
+}
+function fillMarkStudents(){
+let cls=mc.value,sec=ms.value;
+mstudent.innerHTML='<option value="">Select Student</option>'+db.students.filter(s=>s.cls==cls&&s.section===sec).map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+' (Roll '+escapeHTML(s.roll)+')</option>').join('');
+me.innerHTML='<option value="">Select Exam</option>'+db.exams.filter(e=>e.cls==cls).map(e=>'<option value="'+e.id+'">'+escapeHTML(e.name)+'</option>').join('');
+mSubject.innerHTML='<option value="">Select Subject</option>'+db.subjects.filter(s=>s.cls==cls).map(s=>'<option value="'+s.name+'">'+escapeHTML(s.name)+'</option>').join('');
+renderMarks();
+}
+function saveMarks(){
+let student=Number(mstudent.value),exam=Number(me.value),subject=mSubject.value,max=Number(maxMarks.value),obt=Number(obtained.value);
+if(!student||!exam||!subject||!max||obtained.value===''||obt<0||obt>max)return alert('Check all fields and marks');
+let old=db.marks.findIndex(m=>m.student===student&&m.exam===exam&&m.subject===subject);
+let record={student,exam,subject,max,obt};
+if(old>=0)db.marks[old]=record;else db.marks.push(record);
+persist();renderMarks();alert('Marks saved');
+}
+function renderMarks(){
+if(!document.getElementById('marksList'))return;
+let cls=mc.value,sec=ms.value;
+let list=db.marks.filter(m=>{let s=db.students.find(x=>x.id===m.student);return s&&s.cls==cls&&s.section===sec});
+marksList.innerHTML='<table><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th></tr>'+list.map(m=>{let s=db.students.find(x=>x.id===m.student),e=db.exams.find(x=>x.id===m.exam);return '<tr><td>'+escapeHTML(s.name)+'</td><td>'+escapeHTML(e?.name||'')+'</td><td>'+escapeHTML(m.subject)+'</td><td>'+m.obt+'/'+m.max+'</td></tr>'}).join('')+'</table>';
+}
+function prepareAttendance(){
+classOptions('ac');ad.value=new Date().toISOString().slice(0,10);
+attendanceDraft=[];fillAttendanceStudents();
+}
+function fillAttendanceStudents(){
+let list=db.students.filter(s=>s.cls==ac.value&&s.section===as.value);
+attendanceStudents.innerHTML=list.map(s=>'<label><input style="width:auto" type="checkbox" data-id="'+s.id+'" checked> '+escapeHTML(s.name)+' (Roll '+escapeHTML(s.roll)+')</label><br>').join('');
+}
+function saveAttendance(){
+if(!ac.value||!as.value||!ad.value)return alert('Select class, section and date');
+let inputs=attendanceStudents.querySelectorAll('input[data-id]');
+if(!inputs.length)return alert('No students in this class');
+inputs.forEach(i=>db.attendance.push({student:Number(i.dataset.id),date:ad.value,status:i.checked?'Present':'Absent'}));
+persist();attendanceList.innerHTML='<p>Attendance saved for '+inputs.length+' students.</p>';alert('Attendance saved');
+}
+function prepareReports(){
+reportStudent.innerHTML='<option value="">Select Student</option>'+db.students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+' - Class '+s.cls+' '+s.section+'</option>').join('');
+classOptions('reportClass');
+}
+function grade(p){return p>=90?'A+':p>=80?'A':p>=70?'B+':p>=60?'B':p>=50?'C':p>=33?'D':'F'}
+function studentReport(){
+let id=Number(reportStudent.value),s=db.students.find(x=>x.id===id);
+if(!s)return alert('Select student');
+let list=db.marks.filter(m=>m.student===id),total=list.reduce((a,m)=>a+m.obt,0),max=list.reduce((a,m)=>a+m.max,0),pct=max?total/max*100:0;
+reportOutput.innerHTML='<div class="panel"><h2>JNV Shajapur Arniyakla</h2><h3>Student Report Card</h3><p>Name: '+escapeHTML(s.name)+'</p><p>Father: '+escapeHTML(s.father)+'</p><p>Admission No: '+escapeHTML(s.adm)+'</p><p>Class: '+s.cls+' Section: '+s.section+'</p><table><tr><th>Exam</th><th>Subject</th><th>Obtained</th><th>Maximum</th></tr>'+list.map(m=>'<tr><td>'+escapeHTML(db.exams.find(e=>e.id===m.exam)?.name||'')+'</td><td>'+escapeHTML(m.subject)+'</td><td>'+m.obt+'</td><td>'+m.max+'</td></tr>').join('')+'</table><h3>Total: '+total+'/'+max+'</h3><h3>Percentage: '+pct.toFixed(2)+'%</h3><h3>Grade: '+grade(pct)+'</h3><h3>Result: '+(pct>=33?'PASS':'FAIL')+'</h3><button onclick="window.print()">Print / Save PDF</button></div>';
+}
+function classReport(){
+let cls=reportClass.value;
+if(!cls)return alert('Select class');
+let list=db.students.filter(s=>s.cls==cls);
+classReportOutput.innerHTML='<table><tr><th>Student</th><th>Section</th><th>Marks Records</th></tr>'+list.map(s=>'<tr><td>'+escapeHTML(s.name)+'</td><td>'+s.section+'</td><td>'+db.marks.filter(m=>m.student===s.id).length+'</td></tr>').join('')+'</table><button onclick="window.print()">Print / Save PDF</button>';
+}
+function deleteItem(type,id){
+if(currentRole!=='admin')return alert('Only admin can delete records');
+if(!confirm('Are you sure?'))return;
+db[type]=db[type].filter(x=>x.id!==id);
+persist();page(type==='students'?'students':type==='teachers'?'teachers':type==='subjects'?'subjects':'exams');
+}
+['sc','ec','mc','ac','subClass','reportClass'].forEach(id=>classOptions(id));
+updateDashboard();
 </script>
 </body>
 </html>
